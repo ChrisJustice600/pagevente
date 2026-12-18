@@ -1,26 +1,102 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Design tokens from the Stitch project (tailwind.config in stitch/*.html), same class names. */
+@theme {
+  --color-background: #FBF7F2;
+  --color-on-background: #14110F;
+  --color-surface: #FFFFFF;
+  --color-on-surface: #14110F;
+  --color-surface-alt: #F5F3EF;
+  --color-on-surface-alt: #14110F;
+  --color-muted: #6B625A;
+  --color-border: #E8DFD3;
+  --color-primary: #0E5C4A;
+  --color-on-primary: #FFFFFF;
+  --color-primary-hover: #0A4739;
+  --color-primary-tint: #E3F0EC;
+  --color-on-primary-tint: #0E5C4A;
+  --color-cta: #F26B1D;
+  --color-cta-hover: #D95A10;
+  --color-cta-text: #FFFFFF;
+  --color-gold: #D4A24C;
+  --color-gold-tint: #F7EDDA;
+  --color-on-gold-tint: #7C5613;
+  --color-whatsapp: #25D366;
+  --color-whatsapp-text: #FFFFFF;
+  --color-success: #1B8849;
+  --color-warning: #9C6E10;
+  --color-error: #D24444;
+  --color-info: #2F6FDE;
+
+  --radius-input: 12px;
+  --radius-button: 14px;
+  --radius-card: 16px;
+  --radius-image: 20px;
+
+  --spacing-xs: 8px;
+  --spacing-sm: 16px;
+  --spacing-md: 24px;
+  --spacing-lg: 32px;
+  --spacing-xl: 48px;
+  --spacing-2xl: 64px;
+
+  --font-headline: var(--font-fraunces), serif;
+  --font-body: var(--font-jakarta), sans-serif;
+  --font-label: var(--font-jakarta), sans-serif;
+  --font-price: var(--font-jakarta), sans-serif;
+
+  --text-headline-lg: 52px;
+  --text-headline-lg--line-height: 57px;
+  --text-headline-lg--letter-spacing: -0.5px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-lg-mobile: 32px;
+  --text-headline-lg-mobile--line-height: 35px;
+  --text-headline-lg-mobile--letter-spacing: -0.25px;
+  --text-headline-lg-mobile--font-weight: 600;
+  --text-headline-md: 36px;
+  --text-headline-md--line-height: 41px;
+  --text-headline-md--letter-spacing: -0.25px;
+  --text-headline-md--font-weight: 600;
+  --text-headline-md-mobile: 24px;
+  --text-headline-md-mobile--line-height: 28px;
+  --text-headline-md-mobile--font-weight: 600;
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 25px;
+  --text-headline-sm--font-weight: 600;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 700;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-label-lg: 16px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--font-weight: 600;
+  --text-price-lg: 28px;
+  --text-price-lg--line-height: 32px;
+  --text-price-lg--font-weight: 800;
+  --text-price-md: 20px;
+  --text-price-md--line-height: 24px;
+  --text-price-md--font-weight: 800;
+
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.material-symbols-outlined {
+  display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+  box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+}
+[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+@keyframes subtlePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+.cta-pulse { animation: subtlePulse 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .cta-pulse { animation: none; } }
