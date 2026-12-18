@@ -3,8 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { formatFCFA } from "@/lib/pricing";
 import {
-  getOrderDetail, isStatus, listCouriers, listOrders, listSources, STATUS_LABELS, statusCounts,
-} from "@/lib/admin/orders";
+  getOrderDetail, isStatus, listCouriers, listOrders, listSources, STATUS_LABELS, statusCounts, PAGE_SIZE } from "@/lib/admin/orders";
 import { BulkConfirm } from "./bulk-confirm";
 import { NoteForm, WhatsAppMessage } from "./drawer-forms";
 import { CourierSelect, StatusSelect } from "./row-controls";
@@ -12,7 +11,7 @@ import { CourierSelect, StatusSelect } from "./row-controls";
 export const metadata: Metadata = { title: "Commandes" };
 
 type SP = Record<string, string | string[] | undefined>;
-type Params = { statut?: string; q?: string; source?: string; ville?: string; id?: string };
+type Params = { statut?: string; q?: string; source?: string; ville?: string; id?: string; page?: string };
 
 const card = "bg-surface border border-border rounded-card shadow-[0_8px_24px_rgba(20,17,15,0.08)]";
 const chip = "font-label text-label-sm";
@@ -35,7 +34,8 @@ const STATUS_OPTIONS = Object.entries(STATUS_LABELS).map(([value, label]) => ({ 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const href = (p: Params, over: Partial<Params>) => {
   const u = new URLSearchParams();
-  for (const [k, v] of Object.entries({ ...p, ...over })) if (v) u.set(k, v);
+  // switching status tab restarts at page 1; opening an order keeps the page
+  for (const [k, v] of Object.entries({ ...p, ...("statut" in over ? { page: undefined } : {}), ...over })) if (v) u.set(k, v);
   const s = u.toString();
   return `/admin/commandes${s ? `?${s}` : ""}`;
 };
@@ -52,8 +52,8 @@ export default function Page({ searchParams }: { searchParams: Promise<SP> }) {
 
 async function Content({ searchParams }: { searchParams: Promise<SP> }) {
   const raw = await searchParams;
-  const p: Params = { statut: first(raw.statut), q: first(raw.q), source: first(raw.source), ville: first(raw.ville), id: first(raw.id) };
-  const exportQs = new URLSearchParams(Object.entries({ ...p, id: undefined }).filter(([, v]) => v) as [string, string][]).toString();
+  const p: Params = { statut: first(raw.statut), q: first(raw.q), source: first(raw.source), ville: first(raw.ville), id: first(raw.id), page: first(raw.page) };
+  const exportQs = new URLSearchParams(Object.entries({ ...p, id: undefined, page: undefined }).filter(([, v]) => v) as [string, string][]).toString();
   return (
     <>
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-sm">
@@ -126,8 +126,9 @@ async function Filters({ p }: { p: Params }) {
 }
 
 async function Table({ p }: { p: Params }) {
+  const page = Math.max(1, Math.min(1000, Number(p.page) || 1));
   const [rows, couriers] = await Promise.all([
-    listOrders({ status: p.statut, q: p.q, source: p.source, city: p.ville }),
+    listOrders({ status: p.statut, q: p.q, source: p.source, city: p.ville, page }),
     listCouriers(),
   ]);
   if (!rows.length) {
@@ -171,14 +172,21 @@ async function Table({ p }: { p: Params }) {
               </td>
               <td className="p-xs"><span className={`px-2 py-0.5 rounded-full bg-surface-alt border border-border ${chip}`}>{r.source}</span></td>
               <td className="p-xs">
-                <StatusSelect orderId={r.id} value={r.status} options={STATUS_OPTIONS}
+                <StatusSelect key={`${r.id}-${r.status}`} orderId={r.id} label={`Statut ${r.number}`} value={r.status} options={STATUS_OPTIONS}
                   className={`h-8 px-2 rounded-full border-0 ${chip} ${STATUS_CHIP[r.status]}`} />
               </td>
-              <td className="p-xs"><CourierSelect orderId={r.id} value={r.courierId} couriers={couriers} /></td>
+              <td className="p-xs"><CourierSelect key={`${r.id}-${r.courierId}`} orderId={r.id} label={`Livreur ${r.number}`} value={r.courierId} couriers={couriers} /></td>
             </tr>
           ))}
         </tbody>
       </table>
+      {(page > 1 || rows.length === PAGE_SIZE) && (
+        <nav aria-label="Pagination" className="flex items-center justify-between pt-sm font-label text-label-sm">
+          {page > 1 ? <Link href={href(p, { page: String(page - 1), id: undefined })} className="px-sm py-2 rounded-button border border-border">← Précédent</Link> : <span />}
+          <span className="text-muted">Page {page}</span>
+          {rows.length === PAGE_SIZE ? <Link href={href(p, { page: String(page + 1), id: undefined })} className="px-sm py-2 rounded-button border border-border">Suivant →</Link> : <span />}
+        </nav>
+      )}
     </div>
   );
 }

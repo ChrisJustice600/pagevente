@@ -28,7 +28,10 @@ export function OrderModal() {
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
-    if (modalOpen && !d.open) d.showModal();
+    if (modalOpen && !d.open) {
+      idempotencyKey.current = null; // each opening is a new order attempt
+      d.showModal();
+    }
     if (!modalOpen && d.open) d.close();
   }, [modalOpen]);
 

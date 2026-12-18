@@ -135,7 +135,7 @@ export const orderEvents = pgTable("order_events", {
   orderId: integer("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
   label: text("label").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+}, (t) => [index("order_events_order").on(t.orderId)]);
 
 export const campaigns = pgTable("campaigns", {
   id: serial("id").primaryKey(),

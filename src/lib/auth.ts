@@ -2,6 +2,7 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -25,8 +26,8 @@ export const auth = betterAuth({
 });
 
 /** Data-access guard: every admin page and Server Action calls this. */
-export async function requireAdmin() {
+export const requireAdmin = cache(async () => {
   const s = await auth.api.getSession({ headers: await headers() });
   if (!s) redirect("/admin/login");
   return { id: s.user.id, name: s.user.name, email: s.user.email };
-}
+});

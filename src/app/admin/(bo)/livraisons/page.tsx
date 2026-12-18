@@ -154,7 +154,7 @@ async function Couriers() {
             <div className="flex items-center justify-between pt-1">
               <span className={`font-price font-bold text-body-sm tabular-nums ${c.toRemit ? "text-primary" : "text-muted"}`}>{formatFCFA(c.toRemit)}</span>
               {c.toRemit > 0 ? (
-                <form action={settleCourierCash.bind(null, c.id)}>
+                <form action={settleCourierCash.bind(null, c.id, c.pendingIds)}>
                   <button type="submit" className="h-8 px-xs rounded-input bg-primary text-on-primary font-label text-label-sm">Valider versement</button>
                 </form>
               ) : (

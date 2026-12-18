@@ -1,6 +1,6 @@
 "use server";
 
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
@@ -49,8 +49,10 @@ export async function confirmOrders(orderIds: number[]) {
   await requireAdmin();
   const ids = z.array(Id).min(1).max(200).parse(orderIds);
   await db.transaction(async (tx) => {
-    await tx.update(orders).set({ status: "confirmee" }).where(inArray(orders.id, ids));
-    await tx.insert(orderEvents).values(ids.map((orderId) => ({ orderId, label: "Statut → Confirmée (lot)" })));
+    const updated = await tx.update(orders).set({ status: "confirmee" })
+      .where(and(inArray(orders.id, ids), inArray(orders.status, ["nouvelle", "a_confirmer"])))
+      .returning({ id: orders.id });
+    if (updated.length) await tx.insert(orderEvents).values(updated.map((o) => ({ orderId: o.id, label: "Statut → Confirmée (lot)" })));
   });
   refresh();
 }

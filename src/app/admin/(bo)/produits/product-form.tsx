@@ -27,7 +27,7 @@ export function ProductForm({ initial, gallery }: { initial: Initial; gallery: R
   const categories = CATEGORIES.includes(initial.category) ? CATEGORIES : [initial.category, ...CATEGORIES].filter(Boolean);
 
   return (
-    <form action={action} className="grid grid-cols-1 xl:grid-cols-12 gap-md items-start">
+    <form key={state.values ? JSON.stringify(state.values) : "initial"} action={action} className="grid grid-cols-1 xl:grid-cols-12 gap-md items-start">
       <input type="hidden" name="productId" value={initial.productId} />
 
       <div className="xl:col-span-8 flex flex-col gap-md">
@@ -35,18 +35,18 @@ export function ProductForm({ initial, gallery }: { initial: Initial; gallery: R
           <h2 className="font-headline text-headline-sm text-on-surface">1. Produit, Catégorie &amp; Prix (FCFA)</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-sm">
             <Field id="name" label="Nom du produit">
-              <input id="name" name="name" defaultValue={initial.name} required className={input} />
+              <input id="name" name="name" defaultValue={state.values?.name ?? initial.name} required className={input} />
             </Field>
             <Field id="category" label="Type de produit">
-              <select id="category" name="category" defaultValue={initial.category} className={input}>
+              <select id="category" name="category" defaultValue={state.values?.category ?? initial.category} className={input}>
                 {categories.map((c) => <option key={c}>{c}</option>)}
               </select>
             </Field>
             <Field id="basePrice" label="Prix promotionnel (FCFA)" hint="Prix d'une pièce">
-              <input id="basePrice" name="basePrice" inputMode="numeric" defaultValue={initial.basePrice} required className={`${input} tabular-nums`} />
+              <input id="basePrice" name="basePrice" inputMode="numeric" defaultValue={state.values?.basePrice ?? initial.basePrice} required className={`${input} tabular-nums`} />
             </Field>
             <Field id="comparePrice" label="Ancien prix barré (FCFA)" hint="Laisser vide pour masquer">
-              <input id="comparePrice" name="comparePrice" inputMode="numeric" defaultValue={initial.comparePrice ?? ""} className={`${input} tabular-nums`} />
+              <input id="comparePrice" name="comparePrice" inputMode="numeric" defaultValue={state.values?.comparePrice ?? initial.comparePrice ?? ""} className={`${input} tabular-nums`} />
             </Field>
           </div>
         </section>
@@ -55,16 +55,16 @@ export function ProductForm({ initial, gallery }: { initial: Initial; gallery: R
           <h2 className="font-headline text-headline-sm text-on-surface">2. Variantes &amp; Offres Groupées</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-sm">
             <Field id="colors" label="Couleurs disponibles" hint="Séparées par des virgules">
-              <input id="colors" name="colors" defaultValue={initial.colors} required className={input} />
+              <input id="colors" name="colors" defaultValue={state.values?.colors ?? initial.colors} required className={input} />
             </Field>
             <Field id="capacities" label="Tailles ou Capacités" hint="Séparées par des virgules">
-              <input id="capacities" name="capacities" defaultValue={initial.capacities} required className={input} />
+              <input id="capacities" name="capacities" defaultValue={state.values?.capacities ?? initial.capacities} required className={input} />
             </Field>
             <Field id="bundle2" label="Pack 2 pièces (FCFA)">
-              <input id="bundle2" name="bundle2" inputMode="numeric" defaultValue={initial.bundle2} required className={`${input} tabular-nums`} />
+              <input id="bundle2" name="bundle2" inputMode="numeric" defaultValue={state.values?.bundle2 ?? initial.bundle2} required className={`${input} tabular-nums`} />
             </Field>
             <Field id="bundle3" label="Pack 3 pièces (FCFA)">
-              <input id="bundle3" name="bundle3" inputMode="numeric" defaultValue={initial.bundle3} required className={`${input} tabular-nums`} />
+              <input id="bundle3" name="bundle3" inputMode="numeric" defaultValue={state.values?.bundle3 ?? initial.bundle3} required className={`${input} tabular-nums`} />
             </Field>
           </div>
         </section>
@@ -88,10 +88,10 @@ export function ProductForm({ initial, gallery }: { initial: Initial; gallery: R
             <span className="px-2 py-0.5 rounded-full bg-surface-alt font-label text-label-sm text-muted">Bientôt</span>
           </div>
           <Field id="announcement" label="Barre d'annonce supérieure">
-            <input id="announcement" name="announcement" defaultValue={initial.announcement} maxLength={160} className={input} />
+            <input id="announcement" name="announcement" defaultValue={state.values?.announcement ?? initial.announcement} maxLength={160} className={input} />
           </Field>
           <Field id="whatsappNumber" label="Numéro WhatsApp Commandes" hint="Avec l'indicatif pays, ex : 225 07 00 00 00 00">
-            <input id="whatsappNumber" name="whatsappNumber" type="tel" defaultValue={initial.whatsappNumber} required className={`${input} tabular-nums`} />
+            <input id="whatsappNumber" name="whatsappNumber" type="tel" defaultValue={state.values?.whatsappNumber ?? initial.whatsappNumber} required className={`${input} tabular-nums`} />
           </Field>
         </section>
 

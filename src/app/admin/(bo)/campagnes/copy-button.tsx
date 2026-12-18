@@ -3,12 +3,16 @@
 import { useState } from "react";
 
 export function CopyButton({ text, className, children = "Copier" }: { text: string; className: string; children?: React.ReactNode }) {
-  const [done, setDone] = useState(false);
+  const [status, setStatus] = useState<"idle" | "done" | "failed">("idle");
   return (
-    <button type="button" className={className} onClick={() => {
-      navigator.clipboard?.writeText(text).catch(() => {});
-      setDone(true);
-      setTimeout(() => setDone(false), 1200);
-    }}>{done ? "Copié !" : children}</button>
+    <button type="button" className={className} onClick={async () => {
+      try {
+        await navigator.clipboard.writeText(text); // undefined on plain-http origins → caught below
+        setStatus("done");
+      } catch {
+        setStatus("failed");
+      }
+      setTimeout(() => setStatus("idle"), 1500);
+    }}>{status === "done" ? "Copié !" : status === "failed" ? "Copie impossible" : children}</button>
   );
 }

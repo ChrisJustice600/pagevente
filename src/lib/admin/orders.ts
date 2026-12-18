@@ -13,7 +13,7 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
 export const isStatus = (v: unknown): v is OrderStatus => ORDER_STATUSES.includes(v as OrderStatus);
 
 export type OrderFilters = { status?: string; q?: string; source?: string; city?: string; page?: number };
-const PAGE_SIZE = 50;
+export const PAGE_SIZE = 50;
 
 export async function listOrders(f: OrderFilters) {
   await requireAdmin();

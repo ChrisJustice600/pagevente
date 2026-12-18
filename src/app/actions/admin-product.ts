@@ -27,7 +27,7 @@ const ProductInput = z.object({
   whatsappNumber: z.string().transform((v) => v.replace(/\D/g, "").replace(/^00/, "")).pipe(z.string().min(8).max(15)),
 }).refine((p) => p.comparePrice === null || p.comparePrice > p.basePrice, { message: "Le prix barré doit être supérieur au prix promo.", path: ["comparePrice"] });
 
-export type ProductFormState = { ok?: boolean; error?: string };
+export type ProductFormState = { ok?: boolean; error?: string; values?: Record<string, string> };
 
 const FALLBACK_SWATCH = "#E8DFD3";
 
@@ -36,7 +36,9 @@ export async function updateProduct(_prev: ProductFormState, formData: FormData)
   const parsed = ProductInput.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    return { error: `${issue.path.join(".") || "Formulaire"} : ${issue.message}` };
+    // echoed back: React resets the form after the action, this keeps the admin's edits
+    const values = Object.fromEntries([...formData].flatMap(([k, v]) => (typeof v === "string" ? [[k, v.slice(0, 200)]] : [])));
+    return { error: `${issue.path.join(".") || "Formulaire"} : ${issue.message}`, values };
   }
   const p = parsed.data;
 

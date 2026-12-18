@@ -67,6 +67,8 @@ export async function courierCash() {
       delivered: sql<number>`count(${orders.id}) filter (where ${orders.status} = 'livree' and ${deliveredToday})::int`,
       assigned: sql<number>`count(${orders.id}) filter (where ${orders.status} = 'en_livraison' or (${orders.status} = 'livree' and ${deliveredToday}))::int`,
       toRemit: sql<number>`coalesce(sum(${orders.total}) filter (where ${orders.status} = 'livree' and not ${orders.cashCollected}), 0)::int`,
+      // ids behind toRemit, so "Valider versement" settles exactly what the admin saw
+      pendingIds: sql<number[]>`coalesce(array_agg(${orders.id}) filter (where ${orders.status} = 'livree' and not ${orders.cashCollected}), '{}')`,
     })
     .from(couriers)
     .leftJoin(orders, eq(orders.courierId, couriers.id))

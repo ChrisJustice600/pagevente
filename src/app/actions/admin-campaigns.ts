@@ -20,7 +20,7 @@ const Input = z.object({
   utm_term: utmVal.optional(),
 });
 
-export type CampaignState = { error?: string } | undefined;
+export type CampaignState = { error?: string; values?: Record<string, string> } | undefined;
 
 const slugify = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30);
@@ -32,7 +32,11 @@ export async function createCampaign(_prev: CampaignState, formData: FormData): 
     name: get("name"), source: get("source"), medium: get("medium"), utm_campaign: get("utm_campaign"),
     utm_content: get("utm_content"), utm_term: get("utm_term"),
   });
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) {
+    // echoed back: React resets the form after the action, this keeps what was typed
+    const values = Object.fromEntries([...formData].flatMap(([k, v]) => (typeof v === "string" ? [[k, v.slice(0, 80)]] : [])));
+    return { error: parsed.error.issues[0].message, values };
+  }
   const { name, source, medium, ...rest } = parsed.data;
   const slug = `${slugify(name) || "lien"}-${randomBytes(3).toString("hex")}`;
   const utm = Object.fromEntries(Object.entries(rest).filter(([, v]) => v));
