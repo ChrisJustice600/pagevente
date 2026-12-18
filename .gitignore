@@ -46,3 +46,7 @@ next-env.d.ts
 /test-results
 /playwright-report
 /e2e/screens
+
+# local dev email outbox (magic links when RESEND_API_KEY is unset)
+/.mail-outbox.log
+/e2e/.auth

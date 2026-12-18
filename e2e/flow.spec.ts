@@ -1,69 +1,39 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import { ADMIN_STATE, placeOrder, randomPhone } from "./helpers";
 
-process.loadEnvFile(".env.local");
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL!;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD!;
-
-const randomPhone = () => `22507${Math.floor(10_000_000 + Math.random() * 89_999_999)}`;
-
-async function login(page: Page) {
-  await page.goto("/admin/login");
-  await page.getByLabel("Email").fill(ADMIN_EMAIL);
-  await page.getByLabel("Mot de passe").fill(ADMIN_PASSWORD);
-  await page.getByRole("button", { name: "Se connecter" }).click();
-  await page.waitForURL("**/admin");
-}
-
-test("COD purchase: sales page → order → confirmation → visible in backoffice", async ({ page }) => {
+test("COD purchase: sales page → order → confirmation → visible in backoffice", async ({ page, browser }) => {
   const phone = randomPhone();
   const name = `E2E Client ${phone.slice(-4)}`;
+  await placeOrder(page, name, phone);
 
-  await page.goto("/?utm_source=e2e&utm_campaign=e2e_run");
-  await expect(page.getByText("19 900 FCFA").first()).toBeVisible();
-
-  await page.getByRole("button", { name: "Augmenter la quantité" }).first().click();
-  await expect(page.getByText("34 900 FCFA").first()).toBeVisible(); // bundle price for 2
-
-  await page.getByRole("button", { name: /Commander maintenant/ }).first().click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByText("34 900 FCFA")).toBeVisible();
-
-  // invalid phone: error shown, typed values kept
-  await dialog.getByLabel("Nom complet").fill(name);
-  await dialog.getByLabel("Téléphone / WhatsApp").fill("12");
-  await dialog.getByLabel(/Ville/).fill("Abidjan, Cocody Angré");
-  await dialog.getByRole("button", { name: /Confirmer/ }).click();
-  await expect(dialog.getByRole("alert").first()).toBeVisible();
-  await expect(dialog.getByLabel("Nom complet")).toHaveValue(name);
-
-  await dialog.getByLabel("Téléphone / WhatsApp").fill(phone);
-  await dialog.getByRole("button", { name: /Confirmer/ }).click();
-  await page.waitForURL("**/commande/**");
-  await expect(page.getByText("34 900 FCFA").first()).toBeVisible();
-  await expect(page.getByText(name.split(" ")[0]).first()).toBeVisible();
-
-  await login(page);
-  await page.goto(`/admin/commandes?q=${phone}`);
-  const row = page.getByRole("row").filter({ hasText: name });
+  const admin = await browser.newPage({ storageState: ADMIN_STATE });
+  await admin.goto(`/admin/commandes?q=${phone}`);
+  const row = admin.getByRole("row").filter({ hasText: name });
   await expect(row).toHaveCount(1);
   await expect(row).toContainText("34 900 FCFA");
   await expect(row).toContainText("e2e");
+  await admin.close();
 });
 
-test("admin is protected and every backoffice page renders", async ({ page }) => {
-  await page.goto("/admin/commandes");
-  await expect(page).toHaveURL(/\/admin\/login$/);
+test.describe("backoffice", () => {
+  test.use({ storageState: ADMIN_STATE });
 
-  await login(page);
-  for (const path of ["/admin", "/admin/commandes", "/admin/produits", "/admin/clients", "/admin/livraisons", "/admin/campagnes"]) {
-    const res = await page.goto(path);
-    expect(res?.status(), path).toBe(200);
-    await expect(page.locator("h1").first(), path).toBeVisible();
-    await expect(page.getByText("Une erreur est survenue"), path).toHaveCount(0);
-    await page.waitForLoadState("networkidle");
-    await page.screenshot({ path: `e2e/screens/${test.info().project.name}${path.replaceAll("/", "_")}.png`, fullPage: true });
-  }
+  test("every backoffice page renders", async ({ page }) => {
+    for (const path of ["/admin", "/admin/commandes", "/admin/produits", "/admin/clients", "/admin/livraisons", "/admin/campagnes"]) {
+      const res = await page.goto(path);
+      expect(res?.status(), path).toBe(200);
+      await expect(page.locator("h1").first(), path).toBeVisible();
+      await expect(page.getByText("Une erreur est survenue"), path).toHaveCount(0);
+      await page.waitForLoadState("networkidle");
+      await page.screenshot({ path: `e2e/screens/${test.info().project.name}${path.replaceAll("/", "_")}.png`, fullPage: true });
+    }
+  });
+
+  test("CSV export is served to the admin", async ({ page }) => {
+    const res = await page.request.get("/admin/commandes/export");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("text/csv");
+  });
 });
 
 test("short link counts the click and redirects with UTM params", async ({ request }) => {

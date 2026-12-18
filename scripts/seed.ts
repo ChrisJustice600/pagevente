@@ -25,6 +25,7 @@ async function main() {
     await seedAuth.api.signUpEmail({ body: { email, password, name: "Boutique Abidjan" } });
     console.log("admin created:", email);
   }
+  await db.update(s.user).set({ role: "admin" }).where(eq(s.user.email, email));
 
   let [product] = await db.select().from(s.products).where(eq(s.products.slug, "freshblend-pro"));
   if (!product) {

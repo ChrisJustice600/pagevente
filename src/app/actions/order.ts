@@ -7,6 +7,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { customers, orderEvents, orders } from "@/db/schema";
 import { getProductFresh, DEFAULT_SLUG } from "@/lib/catalog";
+import { getSession } from "@/lib/auth";
 import { computeTotal, MAX_QTY } from "@/lib/pricing";
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
@@ -83,10 +84,11 @@ export async function createOrder(_prev: OrderState, formData: FormData): Promis
   if (recent >= MAX_ORDERS_PER_PHONE_PER_HOUR) return fail("Trop de commandes pour ce numéro. Contactez-nous sur WhatsApp.");
 
   const source = utm.utm_source ?? "direct";
+  const userId = (await getSession())?.user.id ?? null; // guests can still order
   const publicId = randomBytes(12).toString("base64url");
   const created = await db.transaction(async (tx) => {
     const [order] = await tx.insert(orders).values({
-      publicId, idempotencyKey: input.idempotencyKey, customerId: customer.id, productId: product.id,
+      publicId, idempotencyKey: input.idempotencyKey, customerId: customer.id, userId, productId: product.id,
       customerName: input.name, city: input.city,
       color: input.color, capacity: input.capacity, qty: input.qty, total, source, utm,
     }).onConflictDoNothing({ target: orders.idempotencyKey }).returning({ id: orders.id });

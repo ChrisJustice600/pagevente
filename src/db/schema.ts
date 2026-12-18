@@ -9,6 +9,8 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  // "admin" (backoffice) or "customer" (magic link / Google sign-up). Only the seed creates admins.
+  role: text("role").notNull().default("customer"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -113,6 +115,7 @@ export const orders = pgTable("orders", {
   publicId: text("public_id").notNull().unique(), // unguessable id for /commande/[id]
   idempotencyKey: text("idempotency_key").unique(), // one per order form, blocks double submits
   customerId: integer("customer_id").notNull().references(() => customers.id),
+  userId: text("user_id").references(() => user.id, { onDelete: "set null" }), // signed-in buyer, if any
   // Snapshot per order: a later order with the same phone must not rewrite this delivery's details.
   customerName: text("customer_name").notNull(),
   city: text("city").notNull(),
@@ -128,7 +131,7 @@ export const orders = pgTable("orders", {
   cashCollected: boolean("cash_collected").notNull().default(false),
   internalNote: text("internal_note").notNull().default(""),
   createdAt: timestamp("created_at").notNull().defaultNow(),
-}, (t) => [index("orders_status").on(t.status), index("orders_created").on(t.createdAt)]);
+}, (t) => [index("orders_status").on(t.status), index("orders_created").on(t.createdAt), index("orders_user").on(t.userId)]);
 
 export const orderEvents = pgTable("order_events", {
   id: serial("id").primaryKey(),

@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { customers, orders, products } from "@/db/schema";
 
@@ -29,4 +29,19 @@ export async function getPublicOrder(publicId: string) {
     createdAt: row.createdAt,
     whatsappNumber: row.whatsappNumber,
   };
+}
+
+/** A signed-in customer's own orders (newest first). Callers pass the id from requireUser(). */
+export async function getUserOrders(userId: string) {
+  const rows = await db
+    .select({
+      id: orders.id, publicId: orders.publicId, status: orders.status, total: orders.total, qty: orders.qty,
+      color: orders.color, capacity: orders.capacity, createdAt: orders.createdAt, productName: products.name,
+    })
+    .from(orders)
+    .innerJoin(products, eq(products.id, orders.productId))
+    .where(eq(orders.userId, userId))
+    .orderBy(desc(orders.createdAt))
+    .limit(50);
+  return rows.map((r) => ({ ...r, number: orderNumber(r.id) }));
 }

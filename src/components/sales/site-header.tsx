@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { WhatsAppIcon } from "./whatsapp-icon";
 
 export function SiteHeader({ whatsapp }: { whatsapp: string }) {
@@ -10,6 +11,11 @@ export function SiteHeader({ whatsapp }: { whatsapp: string }) {
           </span>
           <span className="font-headline text-headline-sm text-on-surface">FreshBlend</span>
         </a>
+        <div className="flex items-center gap-2 md:gap-xs">
+        <Link href="/compte" aria-label="Mon compte" title="Mon compte"
+          className="w-11 h-11 rounded-full border border-border bg-surface hover:bg-surface-alt flex items-center justify-center text-on-surface">
+          <span className="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+        </Link>
         <a
           href={`https://wa.me/${whatsapp}`}
           aria-label="Contacter sur WhatsApp"
@@ -20,6 +26,7 @@ export function SiteHeader({ whatsapp }: { whatsapp: string }) {
             WhatsApp
           </span>
         </a>
+        </div>
       </div>
     </header>
   );
