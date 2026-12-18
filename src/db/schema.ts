@@ -111,7 +111,11 @@ export const orderStatus = pgEnum("order_status", ORDER_STATUSES);
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
   publicId: text("public_id").notNull().unique(), // unguessable id for /commande/[id]
+  idempotencyKey: text("idempotency_key").unique(), // one per order form, blocks double submits
   customerId: integer("customer_id").notNull().references(() => customers.id),
+  // Snapshot per order: a later order with the same phone must not rewrite this delivery's details.
+  customerName: text("customer_name").notNull(),
+  city: text("city").notNull(),
   productId: integer("product_id").notNull().references(() => products.id),
   color: text("color").notNull(),
   capacity: text("capacity").notNull(),

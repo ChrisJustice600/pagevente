@@ -86,6 +86,7 @@ async function main() {
     for (const [i, d] of demo.entries()) {
       const [c] = await db.insert(s.customers).values({ name: d.name, phone: d.phone, city: d.city, country: d.country }).returning();
       const [o] = await db.insert(s.orders).values({
+        customerName: d.name, city: d.city,
         publicId: randomBytes(12).toString("base64url"),
         customerId: c.id, productId: product.id, color: d.color, capacity: "450 ml",
         qty: d.qty, total: prices[d.qty], status: d.status, source: d.source,

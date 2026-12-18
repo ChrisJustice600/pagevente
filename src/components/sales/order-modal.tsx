@@ -13,9 +13,13 @@ export function OrderModal() {
   const { modalOpen, closeModal, color, capacity, qty, total } = useOrder();
   const [state, action, pending] = useActionState<OrderState, FormData>(createOrder, {});
   const dialog = useRef<HTMLDialogElement>(null);
+  const idempotencyKey = useRef<string | null>(null);
 
-  // UTM params from the landing URL travel with the order (read at submit so the page stays static).
   const submit = (fd: FormData) => {
+    // One key per form: a double tap or retry returns the same order instead of creating two.
+    idempotencyKey.current ??= uuidV4();
+    fd.set("idempotencyKey", idempotencyKey.current);
+    // UTM params from the landing URL travel with the order (read at submit so the page stays static).
     const q = new URLSearchParams(window.location.search);
     for (const k of UTM_KEYS) if (q.get(k)) fd.set(k, q.get(k)!);
     return action(fd);
@@ -33,6 +37,7 @@ export function OrderModal() {
     name,
     id: `m-${name}`,
     required: true,
+    defaultValue: state.values?.[name],
     "aria-invalid": !!fe[name] || undefined,
     "aria-describedby": fe[name] ? `m-${name}-err` : undefined,
     className: `${input} ${fe[name] ? "border-error" : "border-border"}`,
@@ -97,4 +102,14 @@ export function OrderModal() {
       </div>
     </dialog>
   );
+}
+
+// crypto.randomUUID needs a secure context; plain-http LAN testing on a phone doesn't have one.
+function uuidV4(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }

@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: pagevente # local dev container only
       POSTGRES_DB: pagevente
     ports:
-      - "5433:5432" # 5433 to avoid clashing with a local Postgres
+      - "127.0.0.1:5433:5432" # localhost only; 5433 avoids clashing with a local Postgres
     volumes:
       - pgdata:/var/lib/postgresql/data
 

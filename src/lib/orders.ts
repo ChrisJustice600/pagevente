@@ -11,7 +11,7 @@ export async function getPublicOrder(publicId: string) {
   const [row] = await db
     .select({
       id: orders.id, color: orders.color, capacity: orders.capacity, qty: orders.qty, total: orders.total,
-      createdAt: orders.createdAt, firstName: customers.name, city: customers.city,
+      createdAt: orders.createdAt, firstName: orders.customerName, city: orders.city,
       productName: products.name, image: products.images, whatsappNumber: products.whatsappNumber,
     })
     .from(orders)
