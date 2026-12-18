@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { formatFCFA } from "@/lib/pricing";
+import { sourceLabel } from "@/lib/campaign-sources";
 import { STATUS_LABELS } from "@/lib/admin/orders";
 import type { OrderStatus } from "@/db/schema";
 import {
@@ -170,9 +171,9 @@ async function SourceChart({ sp }: { sp: SP }) {
           {rows.map((r, i) => (
             <li key={r.source} className="flex flex-col gap-1">
               <div className="flex justify-between font-label text-label-sm">
-                <span>{r.source}</span><span className="tabular-nums">{r.n} ({Math.round((r.n / total) * 100)}%)</span>
+                <span>{sourceLabel(r.source)}</span><span className="tabular-nums">{r.n} ({Math.round((r.n / total) * 100)}%)</span>
               </div>
-              <div role="img" aria-label={`${r.source} : ${r.n} commandes sur ${total}`} className="w-full h-2.5 bg-surface-alt rounded-full overflow-hidden">
+              <div role="img" aria-label={`${sourceLabel(r.source)} : ${r.n} commandes sur ${total}`} className="w-full h-2.5 bg-surface-alt rounded-full overflow-hidden">
                 <div className={`h-full rounded-full ${SOURCE_COLORS[i % SOURCE_COLORS.length]}`} style={{ width: `${(r.n / rows[0].n) * 100}%` }} />
               </div>
             </li>

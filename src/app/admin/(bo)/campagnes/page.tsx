@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import QRCode from "qrcode";
 import { deleteCampaign } from "@/app/actions/admin-campaigns";
 import { listCampaigns } from "@/lib/admin/campaigns";
-import { SLUG_RE } from "@/lib/campaign-sources";
+import { SLUG_RE, sourceLabel } from "@/lib/campaign-sources";
 import { getProduct } from "@/lib/catalog";
 import { formatFCFA } from "@/lib/pricing";
 import { CampaignForm } from "./campaign-form";
@@ -136,7 +136,7 @@ async function LinksTable() {
               <td className="p-xs">
                 <span className="font-label text-on-surface block">{c.name}</span>
                 <span className="text-muted block break-all">{base}/l/{c.slug}</span>
-                <span className="text-muted">{c.source} / {c.medium}</span>
+                <span className="text-muted">{sourceLabel(c.source)} / {c.medium}</span>
               </td>
               <td className="p-xs tabular-nums">{c.clicks}</td>
               <td className="p-xs tabular-nums">{c.orderCount}</td>

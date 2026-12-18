@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { formatFCFA } from "@/lib/pricing";
+import { sourceLabel } from "@/lib/campaign-sources";
 import {
   getOrderDetail, isStatus, listCouriers, listOrders, listSources, STATUS_LABELS, statusCounts, PAGE_SIZE } from "@/lib/admin/orders";
 import { BulkConfirm } from "./bulk-confirm";
@@ -117,7 +118,7 @@ async function Filters({ p }: { p: Params }) {
       <input type="text" name="ville" defaultValue={p.ville} placeholder="Ville" aria-label="Ville" className={field} />
       <select name="source" defaultValue={p.source ?? ""} aria-label="Source" className={field}>
         <option value="">Toutes sources</option>
-        {sources.map((s) => <option key={s} value={s}>{s}</option>)}
+        {sources.map((s) => <option key={s} value={s}>{sourceLabel(s)}</option>)}
       </select>
       <button type="submit" className="h-[40px] px-sm bg-primary text-on-primary rounded-button font-label text-label-sm">Filtrer</button>
       <Link href={href({ statut: p.statut }, {})} className="h-[40px] flex items-center justify-center bg-surface border border-border rounded-button font-label text-label-sm">Réinitialiser</Link>
@@ -170,7 +171,7 @@ async function Table({ p }: { p: Params }) {
                 <span className="block text-muted">{r.qty} × {r.color} • {r.capacity}</span>
                 <span className="font-price font-bold tabular-nums">{formatFCFA(r.total)}</span>
               </td>
-              <td className="p-xs"><span className={`px-2 py-0.5 rounded-full bg-surface-alt border border-border ${chip}`}>{r.source}</span></td>
+              <td className="p-xs"><span className={`px-2 py-0.5 rounded-full bg-surface-alt border border-border ${chip}`}>{sourceLabel(r.source)}</span></td>
               <td className="p-xs">
                 <StatusSelect key={`${r.id}-${r.status}`} orderId={r.id} label={`Statut ${r.number}`} value={r.status} options={STATUS_OPTIONS}
                   className={`h-8 px-2 rounded-full border-0 ${chip} ${STATUS_CHIP[r.status]}`} />
@@ -218,7 +219,7 @@ async function Drawer({ id }: { id?: string }) {
       <NoteForm key={`n${o.id}`} orderId={o.id} initial={o.internalNote ?? ""} />
       <div className="pt-xs border-t border-border flex flex-col gap-1 font-body text-body-sm">
         <span className="font-label text-label-sm text-muted">Historique</span>
-        <span className="text-on-surface">• {fmtDate(o.createdAt)} — Commande reçue ({o.source})</span>
+        <span className="text-on-surface">• {fmtDate(o.createdAt)} — Commande reçue ({sourceLabel(o.source)})</span>
         {o.events.map((e) => <span key={e.id} className="text-muted">• {fmtDate(e.createdAt)} — {e.label}</span>)}
       </div>
     </>

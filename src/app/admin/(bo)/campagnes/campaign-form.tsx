@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { createCampaign } from "@/app/actions/admin-campaigns";
-import { CAMPAIGN_SOURCES } from "@/lib/campaign-sources";
+import { CAMPAIGN_SOURCES, sourceLabel } from "@/lib/campaign-sources";
 
 const input = "h-[52px] px-sm bg-surface border border-border rounded-input font-body text-body-sm focus:outline-none focus:ring-2 focus:ring-primary";
 const small = "h-[40px] px-xs bg-surface border border-border rounded-input font-body text-body-sm";
@@ -15,7 +15,7 @@ export function CampaignForm() {
       <div className="flex flex-col gap-1">
         <label htmlFor="camp-source" className="font-label text-label-sm text-on-surface">Source de trafic</label>
         <select id="camp-source" name="source" className={input} defaultValue={v.source ?? "whatsapp"}>
-          {CAMPAIGN_SOURCES.map((s) => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
+          {CAMPAIGN_SOURCES.map((s) => <option key={s} value={s}>{sourceLabel(s)}</option>)}
         </select>
       </div>
       <div className="flex flex-col gap-1">
