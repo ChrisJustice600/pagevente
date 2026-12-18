@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { requireAdmin } from "@/lib/auth";
 import { getProductFresh, DEFAULT_SLUG } from "@/lib/catalog";
+import { Card } from "@/components/ui/card";
 import { ProductForm } from "./product-form";
 
 export const metadata: Metadata = { title: "Produits" };
@@ -12,9 +13,9 @@ export default function ProductsPage() {
     <>
       <div>
         <h1 className="font-headline text-headline-md-mobile md:text-headline-md text-on-surface">Éditeur de page produit</h1>
-        <p className="font-body text-body-sm text-muted">Les changements sont publiés immédiatement sur la page de vente.</p>
+        <p className="font-body text-body-sm text-muted-foreground">Les changements sont publiés immédiatement sur la page de vente.</p>
       </div>
-      <Suspense fallback={<div className="h-96 bg-surface border border-border rounded-card animate-pulse" />}>
+      <Suspense fallback={<Card className="h-96 animate-pulse" />}>
         <Editor />
       </Suspense>
     </>
@@ -24,7 +25,7 @@ export default function ProductsPage() {
 async function Editor() {
   await requireAdmin();
   const product = await getProductFresh(DEFAULT_SLUG);
-  if (!product) return <p className="font-body text-body-sm text-muted">Aucun produit actif. Lancez <code>npm run db:seed</code>.</p>;
+  if (!product) return <p className="font-body text-body-sm text-muted-foreground">Aucun produit actif. Lancez <code>npm run db:seed</code>.</p>;
   const bundle = (qty: number) => product.bundles.find((b) => b.qty === qty)?.price ?? 0;
 
   return (

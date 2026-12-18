@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { formatFCFA } from "@/lib/pricing";
 import { useOrder } from "./order-context";
+import { Button } from "@/components/ui/button";
 
 export function FinalCta() {
   const { product, total, openModal } = useOrder();
@@ -25,14 +26,16 @@ export function FinalCta() {
             </p>
           </div>
         </div>
-        <button
+        <Button
           type="button"
+          variant="cta"
+          size="lg"
           onClick={openModal}
-          className="w-full md:w-auto shrink-0 min-h-[56px] px-sm md:px-lg bg-cta hover:bg-cta-hover text-cta-text rounded-button font-body text-body-lg shadow-[0_8px_24px_rgba(20,17,15,0.16)] flex items-center justify-center gap-xs"
+          className="w-full md:w-auto h-auto min-h-14 px-sm md:px-lg font-body whitespace-normal gap-xs"
         >
           <span className="material-symbols-outlined text-[24px]" aria-hidden="true">shopping_bag</span>
           <span>Commander maintenant – {formatFCFA(total)}</span>
-        </button>
+        </Button>
       </div>
     </section>
   );

@@ -6,6 +6,11 @@ import { formatFCFA } from "@/lib/pricing";
 import { sourceLabel } from "@/lib/campaign-sources";
 import { STATUS_LABELS } from "@/lib/admin/orders";
 import type { OrderStatus } from "@/db/schema";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   getDailySales, getKpis, getLatestOrders, getOrdersBySource, getTopProducts, parsePeriod, type Period,
 } from "@/lib/admin/dashboard";
@@ -13,7 +18,7 @@ import {
 export const metadata: Metadata = { title: "Tableau de bord" };
 
 type SP = Promise<{ periode?: string | string[] }>;
-const card = "bg-surface border border-border rounded-card p-md shadow-[0_8px_24px_rgba(20,17,15,0.08)]";
+const card = "px-md gap-sm!";
 const h2 = "font-headline text-headline-sm text-on-surface";
 const periodOf = async (sp: SP) => parsePeriod((await sp).periode);
 const pulse = "animate-pulse bg-surface-alt rounded-card";
@@ -47,10 +52,10 @@ async function PeriodNav({ sp }: { sp: SP }) {
   return (
     <nav aria-label="Période" className="flex gap-1 p-1 bg-surface border border-border rounded-input">
       {([7, 30] as const).map((d) => (
-        <Link key={d} href={d === 7 ? "/admin" : `/admin?periode=${d}`} aria-current={p === d ? "page" : undefined}
-          className={`h-9 px-sm flex items-center rounded-input font-label text-label-sm ${p === d ? "bg-primary text-on-primary" : "text-on-surface hover:bg-surface-alt"}`}>
-          {d} derniers jours
-        </Link>
+        <Button key={d} asChild size="sm" variant={p === d ? "default" : "ghost"} aria-current={p === d ? "page" : undefined}
+          className={`px-sm rounded-input ${p === d ? "" : "text-on-surface hover:bg-surface-alt"}`}>
+          <Link href={d === 7 ? "/admin" : `/admin?periode=${d}`}>{d} derniers jours</Link>
+        </Button>
       ))}
     </nav>
   );
@@ -69,7 +74,7 @@ function Trend({ cur, prev, kind, label, lowerIsBetter }: {
     text = `${diff > 0 ? "+" : ""}${fmtNum(diff)}${kind === "pt" ? " pt" : " %"} ${label}`;
   }
   const good = dir === "flat" ? null : (dir === "up") !== !!lowerIsBetter;
-  const color = good === null ? "text-muted" : good ? "text-success" : "text-error";
+  const color = good === null ? "text-muted-foreground" : good ? "text-success" : "text-error";
   const icon = dir === "up" ? "trending_up" : dir === "down" ? "trending_down" : "trending_flat";
   return (
     <span className={`inline-flex items-center gap-1 font-label text-label-sm tabular-nums ${color}`}>
@@ -95,11 +100,11 @@ async function Kpis({ sp }: { sp: SP }) {
   return (
     <section aria-label="Indicateurs clés" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-sm items-stretch">
       {items.map((k) => (
-        <article key={k.label} className={`${card} flex flex-col gap-1 h-full`}>
-          <span className="font-label text-label-sm text-muted">{k.label}</span>
+        <Card key={k.label} className={`${card} gap-1! h-full`}>
+          <span className="font-label text-label-sm text-muted-foreground">{k.label}</span>
           <span className="font-price text-price-md text-on-surface tabular-nums">{k.value}</span>
           {k.trend}
-        </article>
+        </Card>
       ))}
     </section>
   );
@@ -119,13 +124,13 @@ async function SalesChart({ sp }: { sp: SP }) {
   const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   const last = pts.at(-1)!;
   return (
-    <article className={`xl:col-span-7 ${card} flex flex-col gap-sm h-full`}>
+    <Card className={`xl:col-span-7 ${card} h-full`}>
       <div className="flex items-center justify-between gap-sm">
         <h2 className={h2}>Ventes par jour (FCFA)</h2>
         <span className="font-label text-label-sm text-primary">{p} derniers jours</span>
       </div>
       {total === 0 ? (
-        <p className="font-body text-body-sm text-muted py-lg text-center">Aucune vente sur cette période.</p>
+        <p className="font-body text-body-sm text-muted-foreground py-lg text-center">Aucune vente sur cette période.</p>
       ) : (
         <>
           <svg className="w-full h-48" viewBox={`0 0 ${W} ${H + 20}`} fill="none" role="img" aria-labelledby="sales-t sales-d">
@@ -148,24 +153,24 @@ async function SalesChart({ sp }: { sp: SP }) {
           </table>
         </>
       )}
-    </article>
+    </Card>
   );
 }
 
-const SOURCE_COLORS = ["bg-primary", "bg-gold", "bg-whatsapp", "bg-info", "bg-muted"];
+const SOURCE_COLORS = ["bg-primary", "bg-gold", "bg-whatsapp", "bg-info", "bg-muted-foreground"];
 
 async function SourceChart({ sp }: { sp: SP }) {
   const p = await periodOf(sp);
   const rows = await getOrdersBySource(p);
   const total = rows.reduce((a, r) => a + r.n, 0);
   return (
-    <article className={`xl:col-span-5 ${card} flex flex-col gap-sm h-full`}>
+    <Card className={`xl:col-span-5 ${card} h-full`}>
       <div className="flex items-center justify-between gap-sm">
         <h2 className={h2}>Commandes par source</h2>
-        <span className="font-label text-label-sm text-muted tabular-nums">{total} total</span>
+        <span className="font-label text-label-sm text-muted-foreground tabular-nums">{total} total</span>
       </div>
       {total === 0 ? (
-        <p className="font-body text-body-sm text-muted py-lg text-center">Aucune commande sur cette période.</p>
+        <p className="font-body text-body-sm text-muted-foreground py-lg text-center">Aucune commande sur cette période.</p>
       ) : (
         <ul className="flex flex-col gap-sm">
           {rows.map((r, i) => (
@@ -180,51 +185,53 @@ async function SourceChart({ sp }: { sp: SP }) {
           ))}
         </ul>
       )}
-    </article>
+    </Card>
   );
 }
 
-const STATUS_STYLE: Record<OrderStatus, string> = {
-  nouvelle: "bg-info text-surface", a_confirmer: "bg-gold-tint text-on-gold-tint", confirmee: "bg-primary-tint text-on-primary-tint",
-  en_livraison: "bg-warning text-surface", livree: "bg-success text-surface", annulee: "bg-error text-surface", injoignable: "bg-muted text-surface",
+const STATUS_VARIANT: Record<OrderStatus, React.ComponentProps<typeof Badge>["variant"]> = {
+  nouvelle: "info", a_confirmer: "warning", confirmee: "tint", en_livraison: "default", livree: "success", annulee: "default", injoignable: "default",
+};
+// No Badge variant for these three: keep the original Stitch colours.
+const STATUS_EXTRA: Partial<Record<OrderStatus, string>> = {
+  en_livraison: "bg-warning text-surface", injoignable: "bg-muted-foreground text-surface", annulee: "bg-error text-surface",
 };
 
 async function LatestOrders() {
   const rows = await getLatestOrders();
   return (
-    <article className={`xl:col-span-8 ${card} flex flex-col gap-sm`}>
+    <Card className={`xl:col-span-8 ${card}`}>
       <div className="flex items-center justify-between">
         <h2 className={h2}>Dernières commandes</h2>
-        <Link href="/admin/commandes" className="font-label text-label-sm text-primary hover:underline">Voir tout</Link>
+        <Button asChild variant="link" size="sm" className="h-auto p-0 text-label-sm"><Link href="/admin/commandes">Voir tout</Link></Button>
       </div>
       {rows.length === 0 ? (
-        <p className="font-body text-body-sm text-muted py-lg text-center">Aucune commande pour le moment.</p>
+        <p className="font-body text-body-sm text-muted-foreground py-lg text-center">Aucune commande pour le moment.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-border bg-surface-alt font-label text-label-sm text-muted">
-                <th scope="col" className="p-xs">N°</th><th scope="col" className="p-xs">Client</th><th scope="col" className="p-xs">Ville</th>
-                <th scope="col" className="p-xs">Montant</th><th scope="col" className="p-xs">Statut</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border font-body text-body-sm">
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td className="p-xs font-label tabular-nums">
-                    <Link href={`/admin/commandes?id=${r.id}`} className="text-primary hover:underline">#{r.number}</Link>
-                  </td>
-                  <td className="p-xs">{r.customerName}</td>
-                  <td className="p-xs text-muted">{r.city}</td>
-                  <td className="p-xs font-price font-bold tabular-nums">{formatFCFA(r.total)}</td>
-                  <td className="p-xs"><span className={`px-sm py-0.5 rounded-full font-label text-label-sm ${STATUS_STYLE[r.status]}`}>{STATUS_LABELS[r.status]}</span></td>
-                </tr>
+        <Table className="text-left font-body text-body-sm">
+          <TableHeader>
+            <TableRow className="border-border bg-surface-alt hover:bg-surface-alt font-label text-label-sm text-muted-foreground">
+              {["N°", "Client", "Ville", "Montant", "Statut"].map((h) => (
+                <TableHead key={h} scope="col" className="h-auto px-xs! py-xs! font-label text-label-sm text-muted-foreground">{h}</TableHead>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((r) => (
+              <TableRow key={r.id} className="border-border">
+                <TableCell className="px-xs! py-xs! font-label tabular-nums">
+                  <Link href={`/admin/commandes?id=${r.id}`} className="text-primary hover:underline">#{r.number}</Link>
+                </TableCell>
+                <TableCell className="px-xs! py-xs! whitespace-normal">{r.customerName}</TableCell>
+                <TableCell className="px-xs! py-xs! text-muted-foreground">{r.city}</TableCell>
+                <TableCell className="px-xs! py-xs! font-price font-bold tabular-nums">{formatFCFA(r.total)}</TableCell>
+                <TableCell className="px-xs! py-xs!"><Badge variant={STATUS_VARIANT[r.status]} className={`px-sm ${STATUS_EXTRA[r.status] ?? ""}`}>{STATUS_LABELS[r.status]}</Badge></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
-    </article>
+    </Card>
   );
 }
 
@@ -232,27 +239,29 @@ async function TopProducts({ sp }: { sp: SP }) {
   const p = await periodOf(sp);
   const rows = await getTopProducts(p);
   return (
-    <article className={`xl:col-span-4 ${card} flex flex-col gap-sm`}>
+    <Card className={`xl:col-span-4 ${card}`}>
       <h2 className={h2}>Top produits</h2>
       {rows.length === 0 ? (
-        <p className="font-body text-body-sm text-muted py-lg text-center">Aucune vente sur cette période.</p>
+        <p className="font-body text-body-sm text-muted-foreground py-lg text-center">Aucune vente sur cette période.</p>
       ) : (
         <ul className="flex flex-col gap-sm">
           {rows.map((r) => (
             <li key={r.id} className="flex items-center gap-sm p-xs rounded-input bg-background border border-border">
-              {r.image ? (
-                <Image src={r.image.src} alt={r.image.alt} width={48} height={48} unoptimized className="w-12 h-12 rounded-input object-cover shrink-0" />
-              ) : (
-                <span className="w-12 h-12 rounded-input bg-surface-alt shrink-0" aria-hidden="true" />
-              )}
+              <Avatar className="size-12 rounded-input">
+                {r.image ? (
+                  <Image src={r.image.src} alt={r.image.alt} width={48} height={48} unoptimized className="size-12 rounded-input object-cover" />
+                ) : (
+                  <AvatarFallback className="rounded-input bg-surface-alt" aria-hidden="true" />
+                )}
+              </Avatar>
               <div className="flex-1 min-w-0">
                 <span className="font-label text-label-sm text-on-surface block truncate">{r.name}</span>
-                <span className="font-body text-body-sm text-muted tabular-nums">{r.sales} ventes • {formatFCFA(r.revenue)}</span>
+                <span className="font-body text-body-sm text-muted-foreground tabular-nums">{r.sales} ventes • {formatFCFA(r.revenue)}</span>
               </div>
             </li>
           ))}
         </ul>
       )}
-    </article>
+    </Card>
   );
 }

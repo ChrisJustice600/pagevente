@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { assignCourier, setOrderStatus } from "@/app/actions/admin-orders";
 
 // A failed action shows an inline "Échec" instead of bubbling to the error boundary.
@@ -22,10 +23,10 @@ export function StatusSelect({ orderId, value, options, className, label }: {
   const { pending, failed, run } = useAction();
   return (
     <>
-      <select aria-label={label} defaultValue={value} disabled={pending} className={className}
+      <NativeSelect aria-label={label} defaultValue={value} disabled={pending} className={`pr-7 ${className}`}
         onChange={(e) => { const v = e.target.value; run(() => setOrderStatus(orderId, v)); }}>
-        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
+        {options.map((o) => <NativeSelectOption key={o.value} value={o.value}>{o.label}</NativeSelectOption>)}
+      </NativeSelect>
       {failed && <Failed />}
     </>
   );
@@ -37,12 +38,12 @@ export function CourierSelect({ orderId, value, couriers, label }: {
   const { pending, failed, run } = useAction();
   return (
     <>
-      <select aria-label={label} defaultValue={value ?? ""} disabled={pending}
-        className="h-8 px-2 rounded-input bg-background border border-border font-label text-label-sm"
+      <NativeSelect aria-label={label} defaultValue={value ?? ""} disabled={pending} size="sm"
+        className="h-8 py-0 pl-2 font-label text-label-sm"
         onChange={(e) => { const v = e.target.value; run(() => assignCourier(orderId, v ? Number(v) : null)); }}>
-        <option value="">Non assigné</option>
-        {couriers.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.zone})</option>)}
-      </select>
+        <NativeSelectOption value="">Non assigné</NativeSelectOption>
+        {couriers.map((c) => <NativeSelectOption key={c.id} value={c.id}>{c.name} ({c.zone})</NativeSelectOption>)}
+      </NativeSelect>
       {failed && <Failed />}
     </>
   );

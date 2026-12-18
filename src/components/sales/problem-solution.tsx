@@ -18,7 +18,7 @@ export function ProblemSolution() {
           <h2 className="font-headline text-headline-md-mobile md:text-headline-md text-on-surface text-balance">
             Fini les jus industriels trop sucrés et les mixeurs encombrants
           </h2>
-          <p className="font-body text-body-md text-muted max-w-prose text-pretty">
+          <p className="font-body text-body-md text-muted-foreground max-w-prose text-pretty">
             Le matin ou au bureau, sortir un gros mixeur de cuisine prend du temps et demande une prise électrique. Avec <strong>FreshBlend Pro</strong>, vous mixez mangue, ananas, gingembre ou bissap directement dans votre gourde en 30 secondes, où que vous soyez.
           </p>
         </div>

@@ -38,7 +38,9 @@ async function requestLink(page: import("@playwright/test").Page, email: string)
   return readMagicLink(email);
 }
 
-test("customer: magic link sign-in, order linked to the account, no backoffice access", async ({ page }) => {
+test("customer: magic link sign-in, order linked to the account, no backoffice access", async ({ page, isMobile }) => {
+  // Magic link endpoints are limited to 5/min per IP and this test uses 3: run it on one device only.
+  test.skip(isMobile, "rate-limited endpoint: desktop only");
   const email = randomEmail(test.info().project.name);
 
   await page.goto("/");

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /* Design tokens from the Stitch project (tailwind.config in stitch/*.html), same class names. */
 @theme {
@@ -8,7 +9,22 @@
   --color-on-surface: #14110F;
   --color-surface-alt: #F5F3EF;
   --color-on-surface-alt: #14110F;
-  --color-muted: #6B625A;
+  /* shadcn/ui semantic tokens, mapped onto the Stitch palette (light theme only). */
+  --color-foreground: #14110F;
+  --color-muted: #F5F3EF;
+  --color-muted-foreground: #6B625A;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #14110F;
+  --color-popover: #FFFFFF;
+  --color-popover-foreground: #14110F;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #F5F3EF;
+  --color-secondary-foreground: #14110F;
+  --color-accent: #E3F0EC;
+  --color-accent-foreground: #0E5C4A;
+  --color-destructive: #D24444;
+  --color-input: #E8DFD3;
+  --color-ring: #0E5C4A;
   --color-border: #E8DFD3;
   --color-primary: #0E5C4A;
   --color-on-primary: #FFFFFF;
@@ -28,6 +44,11 @@
   --color-error: #D24444;
   --color-info: #2F6FDE;
 
+  /* shadcn components use rounded-sm…xl: align them on the Stitch radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
   --radius-input: 12px;
   --radius-button: 14px;
   --radius-card: 16px;
@@ -40,10 +61,11 @@
   --spacing-xl: 48px;
   --spacing-2xl: 64px;
 
-  --font-headline: var(--font-fraunces), serif;
-  --font-body: var(--font-jakarta), sans-serif;
-  --font-label: var(--font-jakarta), sans-serif;
-  --font-price: var(--font-jakarta), sans-serif;
+  --font-headline: var(--font-headline-face), sans-serif;
+  --font-body: var(--font-text-face), sans-serif;
+  --font-label: var(--font-text-face), sans-serif;
+  --font-price: var(--font-text-face), sans-serif;
+  --font-sans: var(--font-text-face), sans-serif;
 
   --text-headline-lg: 52px;
   --text-headline-lg--line-height: 57px;
@@ -110,3 +132,7 @@
 @utility max-w-lg { max-width: var(--container-lg) !important; }
 @utility max-w-xl { max-width: var(--container-xl) !important; }
 @utility max-w-2xl { max-width: var(--container-2xl) !important; }
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+}

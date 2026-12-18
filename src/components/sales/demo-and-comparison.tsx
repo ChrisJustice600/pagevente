@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 const ROWS = ["6 lames acier inoxydable", "Batterie 15 cycles USB-C", "Paiement à la livraison", "Garantie échange 7 jours"];
 
@@ -21,10 +23,10 @@ export function DemoAndComparison() {
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-on-background/25 flex flex-col items-center justify-center gap-xs">
-              <button type="button" aria-label="Lire la vidéo de démonstration" className="w-16 h-16 rounded-full bg-surface text-primary flex items-center justify-center shadow-lg">
+              <Button type="button" variant="outline" size="icon" aria-label="Lire la vidéo de démonstration" className="size-16 rounded-full bg-surface text-primary shadow-lg hover:bg-surface">
                 <span className="material-symbols-outlined text-[36px]" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">play_arrow</span>
-              </button>
-              <span className="px-sm py-1 rounded-full bg-on-background/75 text-surface font-label text-label-sm">Voir la démo (0:28)</span>
+              </Button>
+              <Badge className="px-sm py-1 bg-on-background/75 text-surface">Voir la démo (0:28)</Badge>
             </div>
           </div>
         </div>
@@ -44,9 +46,9 @@ function Comparison() {
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-border bg-surface-alt">
-              <th scope="col" className="p-sm font-label text-label-sm text-muted">Critère</th>
+              <th scope="col" className="p-sm font-label text-label-sm text-muted-foreground">Critère</th>
               <th scope="col" className="p-sm font-label text-label-sm text-primary text-center">FreshBlend Pro</th>
-              <th scope="col" className="p-sm font-label text-label-sm text-muted text-center">Modèles basiques</th>
+              <th scope="col" className="p-sm font-label text-label-sm text-muted-foreground text-center">Modèles basiques</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border font-body text-body-sm lg:text-body-md">
@@ -54,7 +56,7 @@ function Comparison() {
               <tr key={r}>
                 <td className="p-sm text-on-surface">{r}</td>
                 <td className="p-sm text-center text-success"><span className="material-symbols-outlined text-[20px]" role="img" aria-label="Oui">check_circle</span></td>
-                <td className="p-sm text-center text-muted"><span className="material-symbols-outlined text-[20px]" role="img" aria-label="Non">cancel</span></td>
+                <td className="p-sm text-center text-muted-foreground"><span className="material-symbols-outlined text-[20px]" role="img" aria-label="Non">cancel</span></td>
               </tr>
             ))}
           </tbody>

@@ -1,3 +1,6 @@
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 const ZONES = [
   ["Abidjan, Dakar, Douala, Cotonou, Lomé", "24h"],
   ["Bamako, Ouagadougou, Yaoundé", "24–48h"],
@@ -18,7 +21,7 @@ export function DeliveryAndFaq() {
       <section className="bg-surface border-y border-border py-xl md:py-2xl">
         <div className="max-w-[1200px] mx-auto px-sm md:px-md flex flex-col gap-md">
           <h2 className="font-headline text-headline-md-mobile md:text-headline-md text-on-surface text-balance">Livraison rapide &amp; Paiement sécurisé</h2>
-          <div className="bg-background border border-border rounded-card p-sm md:p-md flex flex-col gap-xs max-w-2xl">
+          <Card className="bg-background p-sm md:p-md gap-xs max-w-2xl shadow-none">
             {ZONES.map(([cities, delay], i) => (
               <div key={cities} className={`flex items-center justify-between gap-sm py-1.5 ${i < ZONES.length - 1 ? "border-b border-border/60" : ""}`}>
                 <span className="font-label text-label-sm text-on-surface flex items-center gap-1.5">
@@ -28,11 +31,11 @@ export function DeliveryAndFaq() {
                 <span className="font-label text-label-sm text-primary tabular-nums shrink-0">{delay}</span>
               </div>
             ))}
-          </div>
+          </Card>
           <ul className="flex flex-wrap items-center gap-xs">
-            <li className="px-sm py-1.5 bg-primary-tint text-on-primary-tint rounded-full font-label text-label-sm">Paiement à la livraison</li>
+            <li><Badge variant="tint" className="px-sm py-1.5">Paiement à la livraison</Badge></li>
             {PAYMENTS.map((p) => (
-              <li key={p} className="px-sm py-1.5 bg-surface-alt border border-border text-on-surface rounded-full font-label text-label-sm">{p}</li>
+              <li key={p}><Badge variant="outline" className="px-sm py-1.5 bg-surface-alt text-on-surface">{p}</Badge></li>
             ))}
           </ul>
         </div>
@@ -40,19 +43,18 @@ export function DeliveryAndFaq() {
 
       <section className="max-w-[1200px] mx-auto px-sm md:px-md py-xl md:py-2xl flex flex-col gap-md">
         <h2 className="font-headline text-headline-md-mobile md:text-headline-md text-on-background text-balance">Questions fréquentes</h2>
-        <div className="flex flex-col gap-sm">
+        <Accordion type="single" collapsible defaultValue="faq-0" className="flex flex-col gap-sm">
           {FAQ.map(([q, a], i) => (
-            <details key={q} name="faq" open={i === 0} className="group bg-surface border border-border rounded-card overflow-hidden">
-              <summary className="flex items-center justify-between gap-sm p-sm md:p-md min-h-11 cursor-pointer list-none font-label text-label-lg text-on-surface">
+            <AccordionItem key={q} value={`faq-${i}`} className="bg-surface border border-border rounded-card overflow-hidden last:border-b">
+              <AccordionTrigger className="items-center gap-sm px-sm md:px-md py-sm md:py-md min-h-11 hover:no-underline">
                 <span>{q}</span>
-                <span className="material-symbols-outlined text-[24px] text-primary transition-transform duration-150 group-open:rotate-180" aria-hidden="true">expand_more</span>
-              </summary>
-              <div className="px-sm md:px-md pb-sm md:pb-md border-t border-border/60">
-                <p className="font-body text-body-sm md:text-body-md text-muted pt-xs md:pt-sm">{a}</p>
-              </div>
-            </details>
+              </AccordionTrigger>
+              <AccordionContent className="px-sm md:px-md pb-sm md:pb-md border-t border-border/60">
+                <p className="font-body text-body-sm md:text-body-md text-muted-foreground pt-xs md:pt-sm">{a}</p>
+              </AccordionContent>
+            </AccordionItem>
           ))}
-        </div>
+        </Accordion>
       </section>
     </>
   );

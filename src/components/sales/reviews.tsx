@@ -1,11 +1,12 @@
 import Image from "next/image";
+import { Badge } from "@/components/ui/badge";
 
 function Verified() {
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-primary-tint text-on-primary-tint rounded-full font-label text-label-sm">
+    <Badge variant="tint">
       <span className="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
       <span>Achat vérifié</span>
-    </span>
+    </Badge>
   );
 }
 
@@ -20,7 +21,7 @@ export function Reviews() {
       <div className="max-w-[1200px] mx-auto px-sm md:px-md flex flex-col gap-md md:gap-lg">
         <div className="flex flex-col gap-1 md:text-center">
           <h2 className="font-headline text-headline-md-mobile md:text-headline-md text-on-surface md:text-on-background text-balance">Ils l&apos;utilisent déjà chaque jour</h2>
-          <p className="font-body text-body-sm md:text-body-md text-muted">Plus de 1 200 clients satisfaits en Afrique francophone</p>
+          <p className="font-body text-body-sm md:text-body-md text-muted-foreground">Plus de 1 200 clients satisfaits en Afrique francophone</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-sm md:gap-md items-stretch">
           {REVIEWS.map((r) => (
@@ -39,13 +40,13 @@ export function Reviews() {
                   </div>
                 </div>
               </div>
-              <p className="font-body text-body-sm text-on-background md:text-muted">{r.text}</p>
+              <p className="font-body text-body-sm text-on-background md:text-muted-foreground">{r.text}</p>
             </article>
           ))}
           <article className="bg-primary-tint border border-primary/20 rounded-card p-sm md:p-md flex flex-col gap-xs md:gap-sm h-full">
             <div className="flex items-center justify-between">
               <span className="font-label text-label-sm text-primary">Message WhatsApp — Fatou, Douala</span>
-              <span className="font-label text-label-sm text-muted">10:42</span>
+              <span className="font-label text-label-sm text-muted-foreground">10:42</span>
             </div>
             <div className="bg-surface rounded-input p-sm border border-border shadow-sm flex-1 flex flex-col justify-between">
               <p className="font-body text-body-sm text-on-surface">

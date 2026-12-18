@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+
 export function SiteFooter({ whatsapp }: { whatsapp: string }) {
   return (
     <footer className="bg-on-background text-surface py-lg md:py-xl">
@@ -10,9 +12,9 @@ export function SiteFooter({ whatsapp }: { whatsapp: string }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-sm md:gap-md pt-xs md:pt-0 border-t md:border-t-0 border-surface/15 font-label text-label-sm text-surface/75">
-          <a href="#top" className="min-h-11 inline-flex items-center">Conditions générales</a>
-          <a href="#top" className="min-h-11 inline-flex items-center">Politique de confidentialité</a>
-          <a href="#top" className="min-h-11 inline-flex items-center">Garantie &amp; Retours</a>
+          <Button asChild variant="link" className="h-11 px-0 text-inherit font-label text-label-sm"><a href="#top">Conditions générales</a></Button>
+          <Button asChild variant="link" className="h-11 px-0 text-inherit font-label text-label-sm"><a href="#top">Politique de confidentialité</a></Button>
+          <Button asChild variant="link" className="h-11 px-0 text-inherit font-label text-label-sm"><a href="#top">Garantie &amp; Retours</a></Button>
         </div>
       </div>
     </footer>

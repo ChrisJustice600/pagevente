@@ -1,19 +1,21 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { saveInternalNote } from "@/app/actions/admin-orders";
 
 export function WhatsAppMessage({ phone, initial }: { phone: string; initial: string }) {
   const [text, setText] = useState(initial);
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor="drawer-wa-msg" className="font-label text-label-sm text-on-surface">Message de confirmation WhatsApp</label>
-      <textarea id="drawer-wa-msg" rows={4} value={text} onChange={(e) => setText(e.target.value)}
-        className="p-sm bg-surface border border-border rounded-input font-body text-body-sm focus:outline-none focus:ring-2 focus:ring-primary" />
-      <a href={`https://wa.me/${phone}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"
-        className="w-full min-h-[44px] bg-whatsapp text-whatsapp-text rounded-button font-label text-label-sm flex items-center justify-center gap-xs">
-        Envoyer sur WhatsApp
-      </a>
+      <Label htmlFor="drawer-wa-msg" className="font-label text-label-sm text-on-surface">Message de confirmation WhatsApp</Label>
+      <Textarea id="drawer-wa-msg" rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+      <Button asChild variant="whatsapp" className="w-full">
+        <a href={`https://wa.me/${phone}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">Envoyer sur WhatsApp</a>
+      </Button>
     </div>
   );
 }
@@ -27,13 +29,11 @@ export function NoteForm({ orderId, initial }: { orderId: number; initial: strin
         const note = String(new FormData(e.currentTarget).get("note") ?? "");
         start(async () => { await saveInternalNote(orderId, note); });
       }}>
-      <label htmlFor="drawer-notes" className="font-label text-label-sm text-on-surface">Notes internes</label>
-      <input id="drawer-notes" name="note" defaultValue={initial} maxLength={1000} placeholder="Ex : Appeler après 14h..."
-        className="h-[44px] px-sm bg-surface border border-border rounded-input font-body text-body-sm" />
-      <button type="submit" disabled={pending}
-        className="self-start px-sm py-2 bg-surface border border-border rounded-button font-label text-label-sm disabled:opacity-60">
+      <Label htmlFor="drawer-notes" className="font-label text-label-sm text-on-surface">Notes internes</Label>
+      <Input id="drawer-notes" name="note" defaultValue={initial} maxLength={1000} placeholder="Ex : Appeler après 14h..." />
+      <Button type="submit" variant="outline" size="sm" disabled={pending} className="self-start">
         {pending ? "Enregistrement…" : "Enregistrer la note"}
-      </button>
+      </Button>
     </form>
   );
 }

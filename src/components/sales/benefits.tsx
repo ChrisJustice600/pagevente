@@ -18,7 +18,7 @@ export function Benefits() {
               <span className="material-symbols-outlined text-[24px]" aria-hidden="true">{icon}</span>
             </span>
             <h3 className="font-headline text-headline-sm text-on-surface text-balance">{title}</h3>
-            <p className="font-body text-body-sm text-muted">{text}</p>
+            <p className="font-body text-body-sm text-muted-foreground">{text}</p>
           </article>
         ))}
       </div>

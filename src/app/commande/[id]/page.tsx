@@ -5,6 +5,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPublicOrder } from "@/lib/orders";
 import { formatFCFA } from "@/lib/pricing";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 
 export const metadata: Metadata = {
   title: "Commande confirmée — FreshBlend Pro",
@@ -14,7 +18,7 @@ export const metadata: Metadata = {
 const WA_PATH =
   "M12.03 2C6.5 2 2 6.49 2 12.02c0 1.77.46 3.5 1.34 5.02L2 22l5.09-1.33a10.02 10.02 0 0 0 4.94 1.3c5.53 0 10.03-4.5 10.03-10.02C22.06 6.49 17.56 2 12.03 2zm5.84 14.15c-.25.7-1.45 1.34-2 1.42-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.3-5.07-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.47.12.65-.08.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.34.07.12.07.7-.18 1.4z";
 
-const card = "bg-surface border border-border rounded-card p-md shadow-[0_8px_24px_rgba(20,17,15,0.08)] flex flex-col gap-sm";
+const card = "bg-surface p-md gap-sm shadow-[0_8px_24px_rgba(20,17,15,0.08)]";
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -54,16 +58,16 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <div className="w-16 h-16 rounded-full bg-primary-tint text-primary flex items-center justify-center">
           <span className="material-symbols-outlined text-[36px]" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">check_circle</span>
         </div>
-        <span className="px-sm py-1 bg-gold-tint text-on-gold-tint rounded-full font-label text-label-sm tabular-nums">Commande #{o.number}</span>
+        <Badge variant="warning" className="px-sm py-1 tabular-nums">Commande #{o.number}</Badge>
         <h1 className="font-headline text-headline-lg-mobile text-on-background text-balance">
           Merci {o.firstName} ! Votre commande est enregistrée.
         </h1>
-        <p className="font-body text-body-md text-muted text-pretty">
+        <p className="font-body text-body-md text-muted-foreground text-pretty">
           Vous ne payez rien maintenant. Gardez votre téléphone à portée de main : un conseiller vous appelle dans les 15 minutes.
         </p>
       </section>
 
-      <section className={card}>
+      <Card className={card}>
         <h2 className="font-headline text-headline-sm text-on-surface">Prochaines étapes</h2>
         <div className="flex flex-col gap-sm">
           {steps.map(([title, text], i) => (
@@ -71,48 +75,52 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               <span className={`w-7 h-7 rounded-full flex items-center justify-center font-label text-label-sm shrink-0 ${i === 0 ? "bg-primary text-on-primary" : "bg-primary-tint text-on-primary-tint"}`}>{i + 1}</span>
               <div>
                 <span className="font-label text-label-sm text-on-surface block">{title}</span>
-                <span className="font-body text-body-sm text-muted">{text}</span>
+                <span className="font-body text-body-sm text-muted-foreground">{text}</span>
               </div>
             </div>
           ))}
         </div>
-      </section>
+      </Card>
 
-      <section className={card}>
+      <Card className={card}>
         <h2 className="font-headline text-headline-sm text-on-surface">Récapitulatif</h2>
-        <div className="flex items-center gap-sm pb-sm border-b border-border">
+        <div className="flex items-center gap-sm pb-sm">
           {o.image && (
             <Image src={o.image.src} alt={o.image.alt} width={64} height={64} className="w-16 h-16 rounded-input object-cover border border-border shrink-0" />
           )}
           <div className="flex-1 min-w-0">
             <span className="font-label text-label-lg text-on-surface block truncate">{o.productName}</span>
-            <span className="font-body text-body-sm text-muted block">{o.qty} pièce{o.qty > 1 ? "s" : ""} • {o.color} • {o.capacity}</span>
+            <span className="font-body text-body-sm text-muted-foreground block">{o.qty} pièce{o.qty > 1 ? "s" : ""} • {o.color} • {o.capacity}</span>
           </div>
         </div>
+        <Separator />
         <div className="flex flex-col gap-xs font-body text-body-sm">
           <div className="flex justify-between">
-            <span className="text-muted">Livraison ({o.city})</span>
+            <span className="text-muted-foreground">Livraison ({o.city})</span>
             <span className="text-primary font-semibold">Gratuite</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-muted">Mode de paiement</span>
+            <span className="text-muted-foreground">Mode de paiement</span>
             <span className="text-on-surface">À la livraison</span>
           </div>
-          <div className="flex justify-between items-baseline pt-xs border-t border-border">
+          <Separator />
+          <div className="flex justify-between items-baseline">
             <span className="font-label text-label-lg text-on-surface">Total à payer</span>
             <span className="font-price text-price-md text-on-surface tabular-nums">{formatFCFA(o.total)}</span>
           </div>
         </div>
-      </section>
+      </Card>
 
       <div className="flex flex-col gap-xs pt-xs">
-        <a href={wa} className="w-full min-h-[52px] px-sm bg-whatsapp text-whatsapp-text rounded-button font-label text-label-lg shadow-[0_8px_24px_rgba(20,17,15,0.08)] flex items-center justify-center gap-xs">
-          <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d={WA_PATH} /></svg>
-          <span>Suivre ma commande sur WhatsApp</span>
-        </a>
-        <Link href="/" className="w-full min-h-[52px] px-sm bg-surface text-primary border-[1.5px] border-primary hover:bg-primary-tint rounded-button font-label text-label-lg flex items-center justify-center">
-          Retour à la boutique
-        </Link>
+        <Button asChild variant="whatsapp" className="w-full h-auto min-h-[52px] gap-xs shadow-[0_8px_24px_rgba(20,17,15,0.08)]">
+          <a href={wa}>
+            <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d={WA_PATH} /></svg>
+            <span>Suivre ma commande sur WhatsApp</span>
+          </a>
+        </Button>
+        <Button asChild variant="outline" className="w-full h-auto min-h-[52px] bg-surface text-primary border-[1.5px] border-primary hover:bg-primary-tint hover:text-primary">
+          <Link href="/">Retour à la boutique</Link>
+        </Button>
       </div>
     </main>
   );

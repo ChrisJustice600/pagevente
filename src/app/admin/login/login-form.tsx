@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-
-const input =
-  "h-11 px-sm bg-background border border-border rounded-input font-body text-body-sm focus:outline-none focus:ring-2 focus:ring-primary";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function LoginForm() {
   const router = useRouter();
@@ -33,18 +33,15 @@ export function LoginForm() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-sm">
       <div className="flex flex-col gap-1">
-        <label htmlFor="email" className="font-label text-label-sm text-on-surface">Email</label>
-        <input id="email" name="email" type="email" required autoComplete="username" className={input} />
+        <Label htmlFor="email" className="font-label text-label-sm text-on-surface font-normal">Email</Label>
+        <Input id="email" name="email" type="email" required autoComplete="username" />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="password" className="font-label text-label-sm text-on-surface">Mot de passe</label>
-        <input id="password" name="password" type="password" required autoComplete="current-password" className={input} />
+        <Label htmlFor="password" className="font-label text-label-sm text-on-surface font-normal">Mot de passe</Label>
+        <Input id="password" name="password" type="password" required autoComplete="current-password" />
       </div>
       {error && <p role="alert" className="font-label text-label-sm text-error">{error}</p>}
-      <button type="submit" disabled={pending}
-        className="h-11 rounded-button bg-primary hover:bg-primary-hover disabled:opacity-60 text-on-primary font-label text-label-lg">
-        {pending ? "Connexion…" : "Se connecter"}
-      </button>
+      <Button type="submit" disabled={pending}>{pending ? "Connexion…" : "Se connecter"}</Button>
     </form>
   );
 }
