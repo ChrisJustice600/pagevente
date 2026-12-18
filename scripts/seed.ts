@@ -9,7 +9,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import * as s from "../src/db/schema";
 
-const client = postgres(process.env.DATABASE_URL!, { max: 1 });
+const client = postgres(process.env.DATABASE_URL!, { max: 1, fetch_types: false });
 const db = drizzle(client, { schema: s });
 
 async function main() {

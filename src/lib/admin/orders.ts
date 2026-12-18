@@ -24,7 +24,8 @@ export async function listOrders(f: OrderFilters) {
   if (f.q) {
     const q = f.q.trim().slice(0, 60);
     const digits = q.replace(/\D/g, "");
-    const num = /^(AF-)?\d+$/i.test(q) ? Number(q.replace(/\D/g, "")) - 1000 : NaN;
+    // "AF-1234" or a short bare number is an order number; long digit strings are phones (and overflow int4)
+    const num = /^(AF-)?\d{1,9}$/i.test(q) ? Number(q.replace(/\D/g, "")) - 1000 : NaN;
     const conds: SQL[] = [ilike(orders.customerName, `%${escapeLike(q)}%`)];
     if (digits.length >= 4) conds.push(ilike(customers.phone, `%${digits}%`));
     if (Number.isInteger(num) && num > 0) conds.push(eq(orders.id, num));
